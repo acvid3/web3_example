@@ -1,0 +1,33 @@
+# Tests and examples (for future app development)
+unit_tests/
+.ai_instruction/
+
+# Wallet and sensitive files (stored in logs/)
+logs/wallet_info.txt
+logs/balance_info.txt
+.env
+
+# Logs
+logs/*.log
+!logs/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
