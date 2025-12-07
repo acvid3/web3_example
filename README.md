@@ -7,6 +7,7 @@ Full-featured application for working with wallets on BNB Chain (Binance Smart C
 - [Features](#features)
 - [Installation](#installation)
 - [Quick Start](#quick-start)
+- [API Endpoints](#api-endpoints)
 - [Step-by-Step Guide](#step-by-step-guide)
   - [Step 1: Create Wallet](#step-1-create-wallet)
   - [Step 2: Check Balance](#step-2-check-balance)
@@ -14,26 +15,20 @@ Full-featured application for working with wallets on BNB Chain (Binance Smart C
   - [Step 4: Send Funds Back to Binance](#step-4-send-funds-back-to-binance)
 - [Project Structure](#project-structure)
 - [Security](#security)
+- [Frequently Asked Questions](#frequently-asked-questions)
 
 ## 🚀 Features
 
-✅ **User Authentication & Authorization**
-- User registration and login (username/password)
-- JWT token-based authentication
-- Secure password hashing with bcrypt
-- User-specific wallet management
-
 ✅ **Wallet Creation**
 - Generate wallet with 12-word seed phrase
-- Save private key, address, and seed phrase to MongoDB
-- Multiple wallets per user
-- Wallet ownership verification
+- Get private key, address, and seed phrase
+- Simple API-based wallet generation
 
 ✅ **Balance Checking**
 - Check BNB balance (native currency)
 - Automatic detection of all tokens on wallet
-- Track balance changes
 - Support for popular tokens: USDT, USDC, BUSD, ETH, BTCB, CAKE
+- Optional BSCScan API integration for full token discovery
 
 ✅ **Transaction Sending**
 - Send BNB
@@ -41,20 +36,17 @@ Full-featured application for working with wallets on BNB Chain (Binance Smart C
 - Automatic gas calculation
 - Wait for transaction confirmation
 
+✅ **Transaction Status**
+- Check transaction status by hash
+- Get confirmation details
+
+✅ **Token Contracts**
+- Get list of token contracts
+- Discover available tokens
+
 ✅ **Binance Integration**
-- Get deposit address
-- Send funds to Binance
-- Step-by-step instructions
-
-✅ **Data Storage**
-- MongoDB for users and wallets
-- Secure user data storage
-- Wallet data linked to users
-
-✅ **Logging**
-- All operations are logged to `logs/`
-- Detailed logs with timestamps
-- Track transactions and errors
+- Step-by-step instructions for receiving funds
+- Instructions for sending funds back to Binance
 
 ## 📦 Installation
 
@@ -84,111 +76,91 @@ pip install -r requirements.txt
 eth_account>=0.9.0
 mnemonic>=0.20
 web3>=6.0.0
-requests>=2.31.0
 fastapi>=0.104.0
 uvicorn>=0.24.0
 pydantic>=2.5.0
-pymongo>=4.6.0
-python-dotenv>=1.0.0
-bcrypt>=4.0.0
-python-jose[cryptography]>=3.3.0
-passlib[bcrypt]>=1.7.4
-python-multipart>=0.0.20
 ```
+
+**Core dependencies:**
+- `eth_account` - Ethereum account management and wallet creation
+- `mnemonic` - BIP39 mnemonic phrase generation
+- `web3` - Web3.py library for BNB Chain interaction
+- `fastapi` - Modern web framework for building APIs
+- `uvicorn` - ASGI server for running FastAPI
+- `pydantic` - Data validation using Python type annotations
 
 ### Environment Variables
 
-Create a `.env` file in the project root:
+Optional: Set environment variable for BSCScan API key:
 
-```env
-# MongoDB Connection URI
-MONGODB_URI=mongodb+srv://acvid3_db_user:CHANGED_PASSWORD@web3.3sag4at.mongodb.net/?appName=web3
+```bash
+# Option 1: Export in terminal
+export BSCSCAN_API_KEY=your_bscscan_api_key_here
 
-# JWT Secret Key (change this in production!)
-JWT_SECRET_KEY=your-super-secret-key-change-this-in-production
-
-# Optional: BSCScan API key for token discovery
-BSCSCAN_API_KEY=your_bscscan_api_key_here
+# Option 2: Set when running uvicorn
+BSCSCAN_API_KEY=your_bscscan_api_key_here uvicorn app.main:app --reload
 ```
+
+**Note:** BSCScan API key is optional. Without it, the system checks only popular tokens. With it, all tokens on the wallet are detected.
 
 ## 🏃 Quick Start
 
 1. **Install dependencies:** `pip install -r requirements.txt`
-2. **Configure environment:** Create `.env` file with MongoDB URI (see [Installation](#-installation))
-3. **Start server:** `uvicorn app.main:app --reload`
-4. **Access Swagger UI:** Open http://localhost:8000/docs in your browser
-5. **Register user:** Use `/api/v1/auth/register` endpoint
-6. **Login:** Use `/api/v1/auth/login-json` to get JWT token
-7. **Authorize:** Click "Authorize" button in Swagger UI and paste your token
-8. **Create wallet:** Use `/api/v1/wallets/create` endpoint
+2. **Start server:** `uvicorn app.main:app --reload`
+3. **Access Swagger UI:** Open http://localhost:8000/docs in your browser
+4. **Create wallet:** Use `POST /api/v1/wallets/create` endpoint
+5. **Check balance:** Use `GET /api/v1/wallets/{address}/balance` endpoint
+6. **Send funds:** Use `POST /api/v1/wallets/send` endpoint
 
 For detailed instructions, see the [Step-by-Step Guide](#step-by-step-guide) section.
 
 ---
 
-## 🔐 Authentication & Authorization
+## 📡 API Endpoints
 
-### User Registration
-
-Register a new user account:
-
+### Create Wallet
 ```http
-POST /api/v1/auth/register
+POST /api/v1/wallets/create
+```
+
+Creates a new wallet and returns address, private key, and seed phrase.
+
+### Get Wallet Balance
+```http
+GET /api/v1/wallets/{address}/balance?use_discovery=true
+```
+
+Returns BNB balance and token balances for the specified address.
+
+### Send Funds
+```http
+POST /api/v1/wallets/send
 Content-Type: application/json
 
 {
-  "username": "user123",
-  "password": "securepassword123",
-  "email": "user@example.com"  // optional
+  "from_address": "0x...",
+  "to_address": "0x...",
+  "private_key": "0x...",
+  "amount": "1.0",
+  "token_address": null  // null for BNB, or token contract address
 }
 ```
 
-**Response:**
-```json
-{
-  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "token_type": "bearer",
-  "user": {
-    "id": "507f1f77bcf86cd799439011",
-    "username": "user123",
-    "email": "user@example.com",
-    "created_at": "2025-12-06T10:00:00",
-    "wallet_count": 0
-  }
-}
-```
+Sends BNB or tokens from one address to another.
 
-### User Login
-
-Login to get JWT token:
-
+### Get Transaction Status
 ```http
-POST /api/v1/auth/login-json
-Content-Type: application/json
-
-{
-  "username": "user123",
-  "password": "securepassword123"
-}
+GET /api/v1/wallets/transactions/{transaction_hash}/status
 ```
 
-### Using JWT Token
+Returns the status and confirmation details of a transaction.
 
-All wallet endpoints require authentication. Include the token in the `Authorization` header:
-
+### Get Token Contracts
 ```http
-Authorization: Bearer <your_access_token>
+GET /api/v1/wallets/tokens/contracts
 ```
 
-In Swagger UI, click the "Authorize" button and paste your token.
-
-### Security Features
-
-- ✅ Passwords are hashed with bcrypt
-- ✅ JWT tokens expire after 7 days
-- ✅ Wallet operations verify user ownership
-- ✅ Each user can only access their own wallets
-- ✅ Multiple wallets per user supported
+Returns a list of available token contracts.
 
 ---
 
@@ -198,21 +170,24 @@ In Swagger UI, click the "Authorize" button and paste your token.
 
 #### 1.1 Create a wallet
 
-Use the wallet creation functionality to generate a new wallet.
+Use the API endpoint to create a new wallet:
 
-#### 1.2 Wallet Storage
+```http
+POST /api/v1/wallets/create
+```
 
-Wallets are automatically saved to MongoDB and linked to your user account. By default, wallets are NOT saved to text files (this can be enabled optionally).
+This will generate a new wallet with a 12-word seed phrase and return the address, private key, and seed phrase.
+
+#### 1.2 Wallet Information
+
+When you create a wallet, the API returns:
+- **Address** — public wallet address (can be shared)
 - **Private Key** — private key (DO NOT SHOW TO ANYONE!)
-- **Address** — public wallet address
-- **Seed Phrase** — 12 words for wallet recovery
-
-Wallet information includes:
-- **Private Key** — private key (DO NOT SHOW TO ANYONE!)
-- **Address** — public wallet address
-- **Seed Phrase** — 12 words for wallet recovery
+- **Seed Phrase** — 12 words for wallet recovery (store securely)
 - **Network** — BNB Chain (Binance Smart Chain)
 - **Chain ID** — 56 (BSC Mainnet)
+
+**Important:** Save the private key and seed phrase securely. The API does not store wallet information - you are responsible for keeping it safe.
 
 #### 1.3 Important Information
 
@@ -226,12 +201,16 @@ Wallet information includes:
 
 #### 2.1 Basic Balance Check
 
-Use the balance checking functionality to check your wallet balance.
+Use the API endpoint to check your wallet balance:
+
+```http
+GET /api/v1/wallets/{address}/balance?use_discovery=true
+```
 
 The system automatically:
 - Connects to BNB Chain
 - Checks BNB balance and all tokens
-- Returns balance information via API
+- Returns balance information in JSON format
 
 #### 2.2 Balance Response
 
@@ -310,54 +289,24 @@ A menu for selecting deposit method will appear. Choose **"On-Chain Deposit"**.
 2. **CRITICALLY IMPORTANT:** Select network **BSC (BEP20)** or **BNB Smart Chain**
 3. Copy the deposit address that appears
 
-#### 3.5 Add Recipient Address to Binance
-
-For convenience, you can add your wallet address to Binance address list:
-
-1. In Binance, go to: **"Add New Address"**
-2. Fill out the form:
-   - **Coin:** USDT (or leave empty)
-   - **Address:** Paste your address from `logs/wallet_info.txt`
-   - **Select Network:** BSC BNB Smart Chain (BEP20)
-
-3. **Important:** Check the box **"Set as a universal address, without specific coins"**
-
-This will allow receiving all tokens on BSC, not just USDT.
-
-4. **Address Origin:** If required, select "Others" (or leave empty)
-
-5. **Wallet Label (Optional):** For example, "My BSC Wallet"
-
-6. **Add to Whitelist:** Recommended to enable for security
-
-7. Click **"Save"**
-
-#### 3.6 Send Funds from Binance to Your Wallet
+#### 3.5 Send Funds from Binance to Your Wallet
 
 1. In Binance, go to: **"Send"** (gray button next to "Add Funds")
 2. Select coin (e.g., USDT)
 3. Select network: **BSC (BEP20)**
-4. Paste your wallet address from `logs/wallet_info.txt`
+4. Paste your wallet address (from the API response when you created the wallet)
 5. Enter amount
 6. Click **"Send"** and confirm
 
-#### 3.7 Check Fund Receipt
+#### 3.6 Check Fund Receipt
 
-After sending, wait 1-5 minutes and check balance:
+After sending, wait 1-5 minutes and check balance using the API:
 
-Use the balance checking functionality.
-
-You will see balance changes:
-
-```
-BNB Changes:
-  Previous: 0.000000
-  Current: 14.990000
-  Difference: +14.990000
-  ✓ Balance increased! Received 14.990000 USDT
+```http
+GET /api/v1/wallets/{your_address}/balance
 ```
 
-You can also check the transaction on BSCScan using the link from `logs/balance_info.txt`.
+The response will show your BNB and token balances.
 
 ---
 
@@ -377,8 +326,10 @@ You can also check the transaction on BSCScan using the link from `logs/balance_
 
 To send tokens (USDT, USDC, etc.), you need BNB to pay gas fees (~0.001-0.002 BNB).
 
-Check balance:
-Use the balance checking functionality.
+Check your balance using:
+```http
+GET /api/v1/wallets/{address}/balance
+```
 
 If you don't have BNB, send some BNB from Binance:
 1. **Send** → Select **BNB** → Network **BSC**
@@ -386,58 +337,37 @@ If you don't have BNB, send some BNB from Binance:
 
 #### 4.3 Send Transaction
 
-Use the transaction sending functionality.
+Use the API to send funds:
 
-#### 4.4 Follow the Instructions
+```http
+POST /api/v1/wallets/send
+Content-Type: application/json
 
-The system will ask:
+{
+  "from_address": "0x...",  // Your wallet address
+  "to_address": "0x...",     // Binance deposit address
+  "private_key": "0x...",    // Your wallet private key
+  "amount": "14.99",         // Amount to send
+  "token_address": null      // null for BNB, or token contract address for tokens
+}
+```
 
-1. **Enter Binance deposit address:**
-   ```
-   0x373d36a44e2f9f3cb0b564d2043f98b7997383c5
-   ```
-   (your copied address)
+For sending tokens (e.g., USDT), you need to provide the token contract address in `token_address` field.
 
-2. **What do you want to send?**
-   ```
-   1. USDT
-   2. BNB
-   ```
-   Enter `1` for USDT or `2` for BNB
+#### 4.4 Transaction Response
 
-3. **Enter amount:**
-   ```
-   14.99
-   ```
-   Or enter `max` to send all funds
-
-4. **Confirm transaction:**
-   ```
-   Send transaction? (yes/no): yes
-   ```
-
-#### 4.5 Waiting for Confirmation
+The API will return:
+- Transaction hash
+- Transaction status
+- BSCScan link to view the transaction
 
 The system automatically:
-- Builds transaction
+- Builds the transaction
 - Signs it with your private key
 - Sends to network
 - Waits for confirmation
 
-Result:
-```
-✓ Transaction sent!
-  Transaction hash: 0x241c16f25ae83bf68d9fa0b192bf6a16fbff2df614d83db6598ba26d71c776f7
-  View on BSCScan: https://bscscan.com/tx/0x241c16f25ae83bf68d9fa0b192bf6a16fbff2df614d83db6598ba26d71c776f7
-
-Waiting for confirmation...
-
-✓ Transaction confirmed!
-  Block: 70643795
-  Gas used: 46803
-```
-
-#### 4.6 Check on Binance
+#### 4.5 Check on Binance
 
 After a few minutes, check your balance on Binance — funds should arrive in your account.
 
@@ -449,64 +379,54 @@ After a few minutes, check your balance on Binance — funds should arrive in yo
 web3_example/
 ├── app/                          # Application code
 │   ├── __init__.py
-│   ├── adapters/                 # Database adapters
+│   ├── adapters/                 # Adapters
 │   │   ├── __init__.py
-│   │   ├── mongodb_adapter.py
-│   │   ├── user_mongodb_adapter.py
-│   │   ├── wallet_mongodb_adapter.py
 │   │   ├── wallet_balance_adapter.py
 │   │   └── wallet_sender_adapter.py
-│   ├── dependencies/             # FastAPI dependencies
-│   │   ├── __init__.py
-│   │   └── auth.py
 │   ├── models/                   # Data models
 │   │   ├── __init__.py
-│   │   ├── user_schemas.py
-│   │   └── wallet_schemas.py
+│   │   └── wallets/              # Wallet-related models
+│   │       ├── __init__.py
+│   │       ├── balance_response.py
+│   │       ├── send_funds_request.py
+│   │       ├── send_funds_response.py
+│   │       ├── token_contract_response.py
+│   │       └── transaction_status_response.py
 │   ├── routes/                   # API routes
 │   │   ├── __init__.py
-│   │   ├── auth_routes.py
-│   │   └── wallet_routes.py
+│   │   └── wallets/             # Wallet routes
+│   │       ├── __init__.py
+│   │       ├── create_wallet.py
+│   │       ├── get_wallet_balance.py
+│   │       ├── send_funds.py
+│   │       ├── get_transaction_status.py
+│   │       └── get_token_contracts.py
 │   ├── services/                 # Business logic
 │   │   ├── __init__.py
-│   │   ├── auth_service.py
-│   │   ├── balance_service.py
-│   │   ├── transaction_service.py
-│   │   └── wallet_service.py
+│   │   ├── balance/              # Balance services
+│   │   │   ├── __init__.py
+│   │   │   ├── balance_service.py
+│   │   │   ├── balance_retriever.py
+│   │   │   └── balance_formatter.py
+│   │   ├── tokens/               # Token services
+│   │   │   ├── __init__.py
+│   │   │   └── token_service.py
+│   │   └── transactions/         # Transaction services
+│   │       ├── __init__.py
+│   │       ├── transaction_service.py
+│   │       ├── bnb_sender.py
+│   │       ├── token_sender.py
+│   │       ├── transaction_status_checker.py
+│   │       └── transaction_waiter.py
+│   ├── utils/                    # Utilities
+│   │   ├── __init__.py
+│   │   └── logger.py             # Logging module
 │   └── main.py                   # Application entry point
 │
-├── unit_tests/                   # Test files
-│   ├── test_mongodb_connection.py
-│   └── wallet_sender.py
-│
-├── logs/                        # Logs (created automatically)
-│   ├── *.log                    # Application logs
-│
-├── utils/                       # Utilities
-│   ├── __init__.py
-│   └── logger.py                # Logging module
-│
-├── .env                         # Environment variables (create this)
-├── requirements.txt             # Dependencies
-└── README.md                    # This file (full documentation)
+├── .env                          # Environment variables (optional)
+├── requirements.txt               # Dependencies
+└── README.md                     # This file (full documentation)
 ```
-
----
-
-## 📊 Logging
-
-All operations are automatically logged to the `logs/` folder:
-
-- **`logs/check_balance.log`** — balance check logs
-- **`logs/send_to_binance.log`** — transaction sending logs
-
-Logs include:
-- Timestamps of all operations
-- Balance check results
-- Transaction details (hash, block, gas)
-- Errors and warnings
-
-Logs are used for debugging and tracking all wallet operations.
 
 ---
 
@@ -530,12 +450,10 @@ Logs are used for debugging and tracking all wallet operations.
    - Used for receiving funds
    - Like a bank account number
 
-4. **Files**
-   - `logs/wallet_info.txt` — contains secret information
+4. **Environment Variables**
+   - `.env` — may contain API keys
    - Add to `.gitignore`:
      ```
-     logs/wallet_info.txt
-     logs/balance_info.txt
      .env
      ```
 
@@ -550,7 +468,7 @@ Logs are used for debugging and tracking all wallet operations.
 
 ### Q: Is BSCScan API key needed?
 
-**A:** Not required. Without key, system checks only popular tokens. With key — detects ALL tokens on wallet. Get free key: https://bscscan.com/apis
+**A:** Not required. Without key, system checks only popular tokens (USDT, USDC, BUSD, ETH, BTCB, CAKE). With key — detects ALL tokens on wallet. Get free key: https://bscscan.com/apis
 
 ### Q: How much does transaction fee cost?
 
@@ -562,9 +480,9 @@ Logs are used for debugging and tracking all wallet operations.
 
 **A:** Code works on BNB Chain (BSC). For Ethereum, RPC endpoints and chain ID need to be changed.
 
-### Q: What to do if I forgot seed phrase?
+### Q: What to do if I forgot seed phrase or private key?
 
-**A:** If you have private key, wallet can be recovered. If you have neither seed phrase nor private key — recovery is impossible.
+**A:** If you have the private key, the wallet can be recovered. If you have neither the seed phrase nor the private key — recovery is impossible. Always store your private key and seed phrase securely.
 
 ### Q: Why is sender address in transaction not suitable for deposit?
 
@@ -589,3 +507,4 @@ If you encounter problems:
 ---
 
 **Be careful and always verify addresses before sending funds!**
+# web3_example
