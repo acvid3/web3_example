@@ -10,6 +10,7 @@ logs/balance_info.txt
 # Logs
 logs/*.log
 !logs/.gitkeep
+logs
 
 # Python
 __pycache__/
