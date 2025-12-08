@@ -26,6 +26,7 @@ def root():
         "endpoints": {
             "wallets": {
                 "create_wallet": "POST /api/v1/wallets/create",
+                "generate_seed_phrase": "GET /api/v1/wallets/generate-seed-phrase",
                 "get_balance": "GET /api/v1/wallets/{address}/balance",
                 "send_funds": "POST /api/v1/wallets/send",
                 "get_transaction_status": "GET /api/v1/wallets/transactions/{transaction_hash}/status",

@@ -20,8 +20,11 @@ class BalanceFormatter:
         token_balances = {}
         for symbol, balance_info in all_balances.items():
             if symbol != 'BNB':
+                amount = balance_info.get('amount')
+                if amount is None:
+                    amount = 0.0
                 token_balances[symbol] = {
-                    'amount': float(balance_info.get('formatted', 0)),
+                    'amount': float(amount),
                     'formatted': balance_info.get('formatted_str', '0.000000'),
                     'name': balance_info.get('name', symbol),
                     'contract_address': balance_info.get('contractAddress')
