@@ -76,6 +76,7 @@ pip install -r requirements.txt
 eth_account>=0.9.0
 mnemonic>=0.20
 web3>=6.0.0
+requests>=2.31.0
 fastapi>=0.104.0
 uvicorn>=0.24.0
 pydantic>=2.5.0
@@ -85,6 +86,7 @@ pydantic>=2.5.0
 - `eth_account` - Ethereum account management and wallet creation
 - `mnemonic` - BIP39 mnemonic phrase generation
 - `web3` - Web3.py library for BNB Chain interaction
+- `requests` - HTTP library for BSCScan API integration
 - `fastapi` - Modern web framework for building APIs
 - `uvicorn` - ASGI server for running FastAPI
 - `pydantic` - Data validation using Python type annotations
@@ -381,6 +383,8 @@ web3_example/
 │   ├── __init__.py
 │   ├── adapters/                 # Adapters
 │   │   ├── __init__.py
+│   │   ├── wallet_balance_checker.py
+│   │   ├── wallet_sender.py
 │   │   ├── wallet_balance_adapter.py
 │   │   └── wallet_sender_adapter.py
 │   ├── models/                   # Data models

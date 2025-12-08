@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  web3-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: web3_example_api
+    ports:
+      - "8000:8000"
+    environment:
+      - BSCSCAN_API_KEY=${BSCSCAN_API_KEY:-}
+    volumes:
+      - ./app:/app/app
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s

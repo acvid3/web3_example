@@ -1,6 +1,5 @@
 from typing import Dict, List
-from pathlib import Path
-import importlib.util
+from app.adapters.wallet_balance_checker import WalletBalanceChecker
 
 class TokenService:
     def __init__(self):
@@ -8,12 +7,7 @@ class TokenService:
     
     def _load_popular_tokens(self) -> Dict:
         if self._tokens is None:
-            project_root = Path(__file__).parent.parent.parent.parent
-            wallet_balance_path = project_root / "unit_tests" / "wallet_balance.py"
-            spec = importlib.util.spec_from_file_location("wallet_balance", wallet_balance_path)
-            wallet_balance_module = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(wallet_balance_module)
-            self._tokens = wallet_balance_module.WalletBalanceChecker.POPULAR_TOKENS
+            self._tokens = WalletBalanceChecker.POPULAR_TOKENS
         return self._tokens
     
     def get_popular_tokens(self) -> List[Dict]:

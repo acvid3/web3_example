@@ -20,12 +20,10 @@ class CreateWalletRequest(BaseModel):
             if not value:
                 raise ValueError('Seed phrase cannot be empty')
             
-            # Validate mnemonic
             mnemo = Mnemonic("english")
             if not mnemo.check(value):
                 raise ValueError('Invalid seed phrase. Must be a valid BIP39 mnemonic phrase.')
             
-            # Check word count (should be 12 words for 128 bits)
             words = value.split()
             if len(words) != 12:
                 raise ValueError(f'Seed phrase must contain exactly 12 words, got {len(words)}')
@@ -83,7 +81,6 @@ def create_wallet(request: Optional[CreateWalletRequest] = Body(default=None)):
         
         mnemo = Mnemonic("english")
         
-        # Use provided seed phrase or generate a new one
         if request and request.seed_phrase:
             seed_phrase = request.seed_phrase.strip()
         else:
