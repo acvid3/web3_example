@@ -5,7 +5,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: web3_example_api
+    container_name: chainwallet_api
     ports:
       - "8000:8000"
     environment:

@@ -1,6 +1,6 @@
 from typing import Optional, Dict
 from web3 import Web3
-from app.adapters.wallet_balance_adapter import WalletBalanceChecker
+from app.adapters.wallet_balance_checker import WalletBalanceChecker
 
 class TransactionStatusChecker:
     def __init__(self, network: str = "mainnet", rpc_url: Optional[str] = None):

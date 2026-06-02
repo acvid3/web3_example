@@ -1,6 +1,6 @@
 from typing import Optional
 from decimal import Decimal
-from app.adapters.wallet_sender_adapter import WalletSender
+from app.adapters.wallet_sender import WalletSender
 
 class TokenSender:
     def __init__(self, wallet_sender: WalletSender):

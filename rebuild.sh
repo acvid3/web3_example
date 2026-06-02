@@ -36,7 +36,7 @@ echo -e "${YELLOW}🛑 Stopping existing containers...${NC}"
 $COMPOSE_CMD down
 
 echo -e "${YELLOW}🗑️  Removing old images...${NC}"
-docker rmi web3_example-web3-api 2>/dev/null || true
+docker rmi chainwallet_api-web3-api 2>/dev/null || true
 
 echo -e "${YELLOW}🔨 Building Docker image...${NC}"
 $COMPOSE_CMD build --no-cache

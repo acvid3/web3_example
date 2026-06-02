@@ -1,6 +1,6 @@
 from typing import Optional
 from decimal import Decimal
-from app.adapters.wallet_sender_adapter import WalletSender
+from app.adapters.wallet_sender import WalletSender
 from app.services.transactions.bnb_sender import BNBSender
 from app.services.transactions.token_sender import TokenSender
 from app.services.transactions.transaction_waiter import TransactionWaiter

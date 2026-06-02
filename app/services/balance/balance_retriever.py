@@ -1,5 +1,5 @@
 from typing import Optional, Dict
-from app.adapters.wallet_balance_adapter import WalletBalanceChecker
+from app.adapters.wallet_balance_checker import WalletBalanceChecker
 
 class BalanceRetriever:
     def __init__(self, network: str = "mainnet", rpc_url: Optional[str] = None):
